@@ -1,0 +1,1422 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lift‑Step | Reporte de Mantenimiento</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#0f1a33;
+      --paper:#ffffff;
+      --ink:#0b1020;
+      --muted:#667085;
+      --line:#d7d9df;
+      --brand:#18c08f;
+      --brand2:#2b7cff;
+      --shadow: 0 14px 36px rgba(0,0,0,.30);
+      --radius:14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(1200px 800px at 20% 0%, rgba(43,124,255,.35), transparent 60%),
+        radial-gradient(1200px 800px at 80% 10%, rgba(24,192,143,.30), transparent 60%),
+        var(--bg);
+      color:#eef2ff;
+      line-height:1.35;
+    }
+
+    /* Layout */
+    .wrap{
+      max-width: 1240px;
+      margin: 28px auto 70px;
+      padding: 0 16px;
+      display:grid;
+      grid-template-columns: 390px 1fr;
+      gap:16px;
+      align-items:start;
+    }
+    header{
+      grid-column: 1 / -1;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom: 6px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+    }
+    .logoMark{
+      width:44px; height:44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--brand), var(--brand2));
+      box-shadow: 0 10px 22px rgba(43,124,255,.22);
+      display:grid; place-items:center;
+      font-weight:900;
+      letter-spacing:.5px;
+      color:#041016;
+    }
+    .brand h1{margin:0;font-size:18px;letter-spacing:.2px}
+    .brand p{margin:2px 0 0 0;font-size:12px;color:rgba(238,242,255,.75)}
+    .topActions{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end}
+    .btn{
+      appearance:none;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.07);
+      color:#fff;
+      padding:10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight: 800;
+      font-size: 13px;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      transition: transform .06s ease, background .2s ease, border-color .2s ease;
+      user-select:none;
+    }
+    .btn:hover{background: rgba(255,255,255,.11); border-color: rgba(255,255,255,.22)}
+    .btn:active{transform: translateY(1px)}
+    .btnPrimary{
+      border: 1px solid rgba(24,192,143,.55);
+      background: linear-gradient(135deg, rgba(24,192,143,.24), rgba(43,124,255,.18));
+    }
+    .btnDanger{
+      border:1px solid rgba(225,29,72,.55);
+      background: rgba(225,29,72,.14);
+    }
+
+    /* Left panel */
+    .panel{
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      position: sticky;
+      top: 14px;
+    }
+    .panel h2{
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      letter-spacing:.3px;
+    }
+    .panel .hint{
+      margin:0 0 12px 0;
+      font-size: 12px;
+      color: rgba(238,242,255,.70);
+    }
+    .grid2{display:grid; grid-template-columns: 1fr 1fr; gap:10px}
+    label{display:block; font-size: 12px; color: rgba(238,242,255,.80); margin: 10px 0 6px}
+    input[type="text"], input[type="date"], input[type="number"], select, textarea{
+      width:100%;
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(10,18,35,.35);
+      color:#fff;
+      outline:none;
+      font-size: 13px;
+    }
+    textarea{min-height: 86px; resize: vertical}
+    .smallRow{display:grid; grid-template-columns: 1fr 1fr; gap:10px}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      font-size: 12px;
+      color: rgba(238,242,255,.84);
+      margin-top: 10px;
+    }
+    .pill code{font-family: var(--mono); font-weight: 800; color:#fff}
+    .sigBox{
+      margin-top: 10px;
+      border-radius: 14px;
+      border: 1px dashed rgba(255,255,255,.22);
+      padding: 10px;
+      background: rgba(0,0,0,.10);
+    }
+    .sigTop{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      margin-bottom: 8px;
+    }
+    .sigTop span{font-size: 12px; color: rgba(238,242,255,.75)}
+    canvas{
+      width:100%;
+      height: 170px;
+      background: rgba(255,255,255,.95);
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.22);
+      touch-action: none;
+    }
+
+    /* Right preview (paper) */
+    .preview{
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      overflow:hidden;
+    }
+    .paper{
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 8px;
+      margin: 0 auto 14px;
+      box-shadow: 0 12px 26px rgba(0,0,0,.25);
+      width: min(900px, 100%);
+      aspect-ratio: 210 / 297; /* A4 proportion */
+      position: relative;
+      padding: 26px 34px;
+    }
+    .paper.signature{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      padding: 40px 34px;
+    }
+    .hdr{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items:start;
+      margin-bottom: 10px;
+    }
+    .hdrLeft .fakeLogo{
+      font-weight: 900;
+      font-size: 34px;
+      letter-spacing:.4px;
+      line-height: 1;
+      color: #0c3560;
+    }
+    .hdrLeft .sub{
+      margin-top:4px;
+      font-size: 11px;
+      letter-spacing: 2.4px;
+      color:#0c3560;
+    }
+    .hdrRight{
+      text-align:right;
+      font-size: 11px;
+      color:#222;
+      line-height: 1.35;
+    }
+    .title{
+      text-align:center;
+      font-size: 18px;
+      font-weight: 800;
+      margin: 8px 0 12px;
+    }
+    .meta{
+      display:grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap:12px;
+      font-size: 12px;
+      margin: 0 0 10px;
+    }
+    .meta .row{
+      display:grid;
+      grid-template-columns: 110px 1fr;
+      gap:10px;
+      margin: 4px 0;
+    }
+    .meta .k{font-weight:800}
+    .meta .v{border-bottom: 1px solid rgba(0,0,0,.18); padding-bottom:2px}
+    .metaRight .row{grid-template-columns: 70px 1fr}
+    .divider{height:1px;background: rgba(0,0,0,.25); margin: 10px 0}
+    .sectionTitle{
+      font-weight: 900;
+      font-size: 12px;
+      margin: 10px 0 6px;
+    }
+
+    table{
+      width:100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td{
+      padding: 6px 6px;
+      border-bottom: 1px solid rgba(0,0,0,.22);
+      vertical-align: middle;
+    }
+    th{
+      text-align:left;
+      font-size: 12px;
+      color:#111;
+    }
+    td.choice{
+      width: 54px;
+      text-align:right;
+      font-weight: 800;
+    }
+    tr.groupRow td{
+      border-bottom: none;
+      padding: 8px 6px 4px;
+      font-weight: 900;
+      color:#111;
+    }
+    .obs{
+      display:grid;
+      grid-template-columns: 120px 1fr;
+      gap:10px;
+      margin-top: 8px;
+      font-size: 12px;
+      align-items:end;
+    }
+    .obs .k{font-weight:900}
+    .obs .v{border-bottom: 1px solid rgba(0,0,0,.25); min-height: 18px; padding-bottom:2px}
+    .sigImg{
+      max-width: 100%;
+      max-height: 70%;
+      object-fit: contain;
+      margin-top: 8px;
+    }
+    .sigCaption{
+      font-size: 12px;
+      text-align:center;
+      margin-top: 8px;
+    }
+    .sigCaption strong{letter-spacing:.2px}
+
+    /* Responsive */
+    @media (max-width: 980px){
+      .wrap{grid-template-columns: 1fr}
+      .panel{position:relative; top:auto}
+    }
+
+    /* Print */
+    @media print{
+      body{background:#fff;color:#000}
+      header, .panel{display:none !important}
+      .wrap{max-width:none;margin:0;padding:0;grid-template-columns:1fr}
+      .preview{border:none; box-shadow:none; padding:0; background:transparent}
+      .paper{box-shadow:none; width: 210mm; height: 297mm; aspect-ratio:auto; border-radius:0}
+      .paper.signature{page-break-before: always}
+    }
+  
+    /* ===== Modals / Historial / Nube ===== */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:9999;padding:18px}
+    .modal[aria-hidden="false"]{display:flex}
+    .modalCard{width:min(980px,100%);max-height:90vh;overflow:auto;background:rgba(18,26,44,.95);border:1px solid rgba(255,255,255,.12);border-radius:18px;box-shadow:0 30px 90px rgba(0,0,0,.45);padding:16px}
+    .modalHead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;border-bottom:1px solid rgba(255,255,255,.10);padding-bottom:12px;margin-bottom:12px}
+    .modalHead h2{margin:0;font-size:18px}
+    .muted{color:rgba(238,242,255,.72)}
+    .historyTools{display:grid;grid-template-columns:1.2fr .7fr .7fr .55fr auto auto auto;gap:10px;align-items:center;margin:10px 0 10px}
+    .historyStats{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+    .pill{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:8px 10px;border-radius:999px;font-weight:800}
+    .historyList{display:flex;flex-direction:column;gap:10px}
+    .hRow{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05)}
+    .hMain{display:grid;gap:4px}
+    .hTitle{font-weight:950}
+    .hMeta{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:rgba(238,242,255,.74)}
+    .hActions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    .btn.small{padding:8px 10px;font-size:12px;border-radius:12px}
+    .btn.secondary{background:rgba(255,255,255,.08)}
+    .cloudGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .cloudBox{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:16px;padding:14px}
+    .cloudBox h3{margin:0 0 8px;font-size:15px}
+    .cloudActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .cloudHint{margin-top:10px;font-size:13px}
+    .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(10,14,24,.92);border:1px solid rgba(255,255,255,.14);color:rgba(238,242,255,.95);padding:10px 12px;border-radius:14px;display:none;z-index:10000;max-width:min(560px,92vw);text-align:center;font-weight:800}
+    .toast.show{display:block}
+    @media (max-width: 900px){
+      .historyTools{grid-template-columns:1fr 1fr;grid-auto-rows:auto}
+      .cloudGrid{grid-template-columns:1fr}
+    }
+
+</style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logoMark">LS</div>
+        <div>
+          <h1>Lift‑Step • Reportes Digitales</h1>
+          <p>Sin papeleo: marcas Sí/No, observaciones y firma en un solo lugar.</p>
+        </div>
+      </div>
+      <div class="topActions">
+        <button class="btn" id="btnHistory" title="Ver historial de reportes guardados">
+          🗂️ Historial
+        </button>
+        <button class="btn" id="btnCloud" title="Configurar y sincronizar con la nube (opcional)">
+          ☁️ Nube
+        </button>
+        <button class="btn btnPrimary" id="btnPrint" title="Generar comprobante en PDF (Imprimir)">
+          🖨️ Imprimir / PDF
+        </button>
+        <button class="btn" id="btnSave" title="Guardar borrador en este dispositivo">
+          💾 Guardar
+        </button>
+        <button class="btn" id="btnLoad" title="Cargar el último borrador">
+          📥 Cargar
+        </button>
+        <button class="btn btnDanger" id="btnReset" title="Limpiar todo">
+          🧹 Limpiar
+        </button>
+      </div>
+    </header>
+
+    <!-- LEFT: Controls -->
+    <aside class="panel" aria-label="Editor del reporte">
+      <h2>Datos del reporte</h2>
+      <p class="hint">Completa lo básico y marca cada ítem como <b>Sí</b> o <b>No</b>. La vista de la derecha queda lista para imprimir/PDF.</p>
+
+      <div class="smallRow">
+        <div>
+          <label for="reportNo">N° Reporte</label>
+          <input id="reportNo" type="number" min="1" step="1" />
+        </div>
+        <div>
+          <label for="reportDate">Fecha</label>
+          <input id="reportDate" type="date" />
+        </div>
+      </div>
+
+      <label for="building">Edificio</label>
+      <select id="building"></select>
+
+      <label for="address">Dirección</label>
+      <input id="address" type="text" placeholder="Ej: Colon 3770, Las Condes, Región Metropolitana" />
+
+      <label for="executor">Ejecutado por</label>
+      <select id="executor"></select>
+
+      <label for="executorCustom">Si no aparece, escribe el nombre</label>
+      <input id="executorCustom" type="text" placeholder="Ej: Daniel Ortiz" />
+
+      <label for="clientName">Nombre cliente (para firma)</label>
+      <input id="clientName" type="text" placeholder="Ej: José Urrestarazu" />
+
+      <label for="obs">Observaciones</label>
+      <textarea id="obs" placeholder="Ej: Se realiza mantención mensual a 4 ascensores pasajeros"></textarea>
+
+      <div class="pill">
+        ✅ Tip: en <code>Imprimir / PDF</code> el documento sale en 2 páginas (reporte + firma).
+      </div>
+
+      <div class="sigBox">
+        <div class="sigTop">
+          <span><b>Firma del cliente</b> (dibujar con dedo/lápiz/mouse)</span>
+          <button class="btn btnDanger" id="btnClearSig" type="button">Borrar firma</button>
+        </div>
+        <canvas id="sig" width="900" height="420" aria-label="Firma"></canvas>
+      </div>
+    </aside>
+
+    <!-- RIGHT: Preview -->
+    <main class="preview" aria-label="Vista previa">
+      <!-- Page 1 -->
+      <section class="paper" id="paper1" aria-label="Reporte">
+        <div class="hdr">
+          <div class="hdrLeft">
+            <div class="fakeLogo">LIFT‑STEP</div>
+            <div class="sub">ASCENSORES</div>
+          </div>
+          <div class="hdrRight">
+            <div><b>ALAMEDA 1317 OFICINA 70</b></div>
+            <div>TELEFONO: +56 2 3254 9130</div>
+            <div>SANTIAGO CENTRO</div>
+            <div>EMAIL: contacto@lift-step.cl</div>
+          </div>
+        </div>
+
+        <div class="title">Reporte de Mantenimiento &nbsp; N° <span id="pvReportNo">—</span></div>
+
+        <div class="meta">
+          <div class="metaLeft">
+            <div class="row"><div class="k">EDIFICIO:</div><div class="v" id="pvBuilding">—</div></div>
+            <div class="row"><div class="k">DIRECCIÓN:</div><div class="v" id="pvAddress">—</div></div>
+            <div class="row"><div class="k">EJECUTADO POR:</div><div class="v" id="pvExecutor">—</div></div>
+          </div>
+          <div class="metaRight">
+            <div class="row"><div class="k">FECHA:</div><div class="v" id="pvDate">—</div></div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <table id="itemsTable" aria-label="Checklist del mantenimiento">
+          <tbody><!-- JS injects rows --></tbody>
+        </table>
+
+        <div class="obs">
+          <div class="k">Observaciones:</div>
+          <div class="v" id="pvObs"></div>
+        </div>
+      </section>
+
+      <!-- Page 2 -->
+      <section class="paper signature" id="paper2" aria-label="Firma">
+        <img id="pvSigImg" class="sigImg" alt="Firma del cliente" />
+        <div class="sigCaption">
+          <div><strong>FIRMA DEL CLIENTE</strong></div>
+          <div id="pvClient">—</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ---------- Data model (based on your PDF template) ----------
+    const BUILDINGS = [
+      { name: "Comunidad edificio Colon 3770", address: "Colon 3770, Las Condes, Región Metropolitana de Santiago" },
+      { name: "BCH Huérfanos", address: "Huérfanos, Santiago Centro, Región Metropolitana" },
+      { name: "BCH Alameda", address: "Alameda, Santiago Centro, Región Metropolitana" },
+      { name: "Edificio (otro / manual)", address: "" },
+    ];
+
+    const EXECUTORS = [
+      "Daniel Ortiz",
+      "Luis Hernán Leuman M.",
+      "Felipe Angres Sepúlveda",
+      "Técnico (otro / manual)"
+    ];
+
+    const SECTIONS = [
+      { title: "Control", items: [
+        "Revisar conexiones de control:",
+        "Revisar reles, palancas, contactores:",
+        "Revisar fusibles y automáticos:",
+      ]},
+      { title: "Motor Uni. Hidráulica", items: [
+        "Revisar bobina de freno:",
+        "Revisar balatas de freno:",
+        "Revisar regulador de velocidad:",
+        "Revisar niveles de aceite de motor y descansos:",
+        "Revisar escobillas de motor y generador:",
+      ]},
+      { title: "Cabina", items: [
+        "Revisar y limpiar techo de cabina:",
+        "Revisar elementos eléctricos y electrónicos:",
+        "Revisar funcionamiento operador de puertas:",
+        "Revisar aplome y funcionamiento de puertas de cabinas:",
+        "Revisar botonera de cabina:",
+        "Revisar seguridades de cabina:",
+        "Revisar finales de límite:",
+      ]},
+      { title: "Escotilla", items: [
+        "Revisar seguridades de escotilla:",
+        "Revisar mecanismos de puertas y pisos:",
+        "Revisar hojas de puertas de pisos:",
+        "Revisar botoneras de pisos:",
+        "Revisar cables de tracción:",
+        "Limpiar y lubricar rieles:",
+        "Limpiar pozo:",
+      ]},
+    ];
+
+    const DEFAULTS = {
+      reportNo: 2587,
+      date: new Date().toISOString().slice(0,10),
+      buildingIndex: 0,
+      executorIndex: 0,
+      executorCustom: "",
+      clientName: "",
+      obs: ""
+    };
+
+    // Build a flat list of item keys
+    const itemKeys = [];
+    SECTIONS.forEach((sec, sIdx) => sec.items.forEach((it, iIdx) => itemKeys.push(`s${sIdx}_i${iIdx}`)));
+
+    // ---------- DOM ----------
+    const $ = (id) => document.getElementById(id);
+
+    const reportNo = $("reportNo");
+    const reportDate = $("reportDate");
+    const building = $("building");
+    const address = $("address");
+    const executor = $("executor");
+    const executorCustom = $("executorCustom");
+    const clientName = $("clientName");
+    const obs = $("obs");
+
+    // Preview nodes
+    const pvReportNo = $("pvReportNo");
+    const pvDate = $("pvDate");
+    const pvBuilding = $("pvBuilding");
+    const pvAddress = $("pvAddress");
+    const pvExecutor = $("pvExecutor");
+    const pvObs = $("pvObs");
+    const pvSigImg = $("pvSigImg");
+    const pvClient = $("pvClient");
+
+    // Buttons
+    const btnPrint = $("btnPrint");
+    const btnSave = $("btnSave");
+    const btnLoad = $("btnLoad");
+    const btnReset = $("btnReset");
+    const btnClearSig = $("btnClearSig");
+
+    // Table
+    const tbody = $("itemsTable").querySelector("tbody");
+
+    // ---------- Helpers ----------
+    function formatDateCL(iso){
+      if(!iso) return "—";
+      const [y,m,d] = iso.split("-").map(x=>parseInt(x,10));
+      if(!y||!m||!d) return "—";
+      const dd = String(d).padStart(2,"0");
+      const mm = String(m).padStart(2,"0");
+      return `${dd}/${mm}/${y}`;
+    }
+
+    function getExecutorName(){
+      const sel = executor.value;
+      const custom = executorCustom.value.trim();
+      if(sel === "Técnico (otro / manual)" && custom) return custom;
+      return custom || sel || "—";
+    }
+
+    function currentState(){
+      const state = {
+        reportNo: reportNo.value ? Number(reportNo.value) : "",
+        date: reportDate.value || "",
+        building: building.value || "",
+        address: address.value || "",
+        executor: executor.value || "",
+        executorCustom: executorCustom.value || "",
+        clientName: clientName.value || "",
+        obs: obs.value || "",
+        items: {},
+        sigDataUrl: getSignatureDataUrl()
+      };
+      itemKeys.forEach(k=>{
+        const yes = document.querySelector(`input[name="${k}"][value="Si"]`);
+        const no  = document.querySelector(`input[name="${k}"][value="No"]`);
+        state.items[k] = yes?.checked ? "Si" : (no?.checked ? "No" : "");
+      });
+      return state;
+    }
+
+    function applyState(state){
+      reportNo.value = state.reportNo ?? "";
+      reportDate.value = state.date ?? "";
+      building.value = state.building ?? "";
+      address.value = state.address ?? "";
+      executor.value = state.executor ?? "";
+      executorCustom.value = state.executorCustom ?? "";
+      clientName.value = state.clientName ?? "";
+      obs.value = state.obs ?? "";
+
+      itemKeys.forEach(k=>{
+        const v = (state.items && state.items[k]) ? state.items[k] : "";
+        const yes = document.querySelector(`input[name="${k}"][value="Si"]`);
+        const no  = document.querySelector(`input[name="${k}"][value="No"]`);
+        if(yes) yes.checked = v==="Si";
+        if(no)  no.checked  = v==="No";
+      });
+
+      if(state.sigDataUrl){
+        setSignatureFromDataUrl(state.sigDataUrl);
+      }else{
+        clearSignature();
+      }
+
+      refreshPreview();
+    }
+
+    function saveDraft(){
+      const state = currentState();
+      localStorage.setItem("liftstep_report_draft", JSON.stringify(state));
+      flash(btnSave, "Guardado ✅");
+    }
+    function loadDraft(){
+      const raw = localStorage.getItem("liftstep_report_draft");
+      if(!raw){ flash(btnLoad, "No hay borrador"); return; }
+      try{
+        const state = JSON.parse(raw);
+        applyState(state);
+        flash(btnLoad, "Cargado ✅");
+      }catch(e){
+        flash(btnLoad, "Error al cargar");
+      }
+    }
+    function resetAll(){
+      applyState(buildDefaultState());
+      flash(btnReset, "Listo ✅");
+    }
+
+    function buildDefaultState(){
+      const items = {};
+      itemKeys.forEach(k=> items[k] = ""); // blank by default
+      return { ...DEFAULTS, building: BUILDINGS[DEFAULTS.buildingIndex].name, address: BUILDINGS[DEFAULTS.buildingIndex].address,
+               executor: EXECUTORS[DEFAULTS.executorIndex], items, sigDataUrl: "" };
+    }
+
+    function flash(btn, text){
+      const old = btn.textContent;
+      btn.textContent = text;
+      setTimeout(()=>btn.textContent = old, 900);
+    }
+
+    // ---------- Build selects ----------
+    function initSelects(){
+      // Buildings
+      building.innerHTML = "";
+      BUILDINGS.forEach(b=>{
+        const opt = document.createElement("option");
+        opt.value = b.name;
+        opt.textContent = b.name;
+        building.appendChild(opt);
+      });
+
+      // Executors
+      executor.innerHTML = "";
+      EXECUTORS.forEach(n=>{
+        const opt = document.createElement("option");
+        opt.value = n;
+        opt.textContent = n;
+        executor.appendChild(opt);
+      });
+    }
+
+    // Autofill address when building changes
+    building.addEventListener("change", ()=>{
+      const b = BUILDINGS.find(x=>x.name===building.value);
+      if(b && b.address) address.value = b.address;
+      refreshPreview();
+    });
+
+    // ---------- Build table ----------
+    function initTable(){
+      tbody.innerHTML = "";
+      SECTIONS.forEach((sec, sIdx)=>{
+        // Section header row
+        const trH = document.createElement("tr");
+        trH.className = "groupRow";
+        const td = document.createElement("td");
+        td.colSpan = 2;
+        td.textContent = sec.title;
+        trH.appendChild(td);
+        tbody.appendChild(trH);
+
+        sec.items.forEach((label, iIdx)=>{
+          const key = `s${sIdx}_i${iIdx}`;
+          const tr = document.createElement("tr");
+
+          const tdL = document.createElement("td");
+          tdL.textContent = label;
+
+          const tdR = document.createElement("td");
+          tdR.className = "choice";
+
+          // Small inline Yes/No radios (still looks like the PDF "Si/No" on the right)
+          const wrap = document.createElement("div");
+          wrap.style.display = "inline-flex";
+          wrap.style.gap = "10px";
+          wrap.style.alignItems = "center";
+          wrap.style.justifyContent = "flex-end";
+
+          wrap.appendChild(makeRadio(key, "Si", "Sí"));
+          wrap.appendChild(makeRadio(key, "No", "No"));
+
+          tdR.appendChild(wrap);
+
+          tr.appendChild(tdL);
+          tr.appendChild(tdR);
+          tbody.appendChild(tr);
+        });
+      });
+    }
+
+    function makeRadio(name, value, text){
+      const label = document.createElement("label");
+      label.style.display = "inline-flex";
+      label.style.alignItems = "center";
+      label.style.gap = "6px";
+      label.style.fontWeight = "700";
+      label.style.fontSize = "12px";
+      label.style.cursor = "pointer";
+      label.style.userSelect = "none";
+
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = name;
+      input.value = value;
+      input.style.accentColor = value==="Si" ? "#0ea5e9" : "#ef4444";
+      input.addEventListener("change", refreshPreview);
+
+      const span = document.createElement("span");
+      span.textContent = text;
+
+      label.appendChild(input);
+      label.appendChild(span);
+      return label;
+    }
+
+    // ---------- Signature pad ----------
+    const canvas = $("sig");
+    const ctx = canvas.getContext("2d");
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#111";
+
+    let drawing = false;
+    let last = {x:0,y:0};
+
+    function getPos(evt){
+      const rect = canvas.getBoundingClientRect();
+      const isTouch = evt.touches && evt.touches.length;
+      const clientX = isTouch ? evt.touches[0].clientX : evt.clientX;
+      const clientY = isTouch ? evt.touches[0].clientY : evt.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function startDraw(evt){
+      drawing = true;
+      last = getPos(evt);
+      evt.preventDefault();
+    }
+    function moveDraw(evt){
+      if(!drawing) return;
+      const p = getPos(evt);
+      ctx.beginPath();
+      ctx.moveTo(last.x, last.y);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      last = p;
+      evt.preventDefault();
+    }
+    function endDraw(evt){
+      if(!drawing) return;
+      drawing = false;
+      evt.preventDefault();
+      refreshPreview(); // update signature image
+    }
+
+    canvas.addEventListener("mousedown", startDraw);
+    canvas.addEventListener("mousemove", moveDraw);
+    window.addEventListener("mouseup", endDraw);
+
+    canvas.addEventListener("touchstart", startDraw, {passive:false});
+    canvas.addEventListener("touchmove", moveDraw, {passive:false});
+    canvas.addEventListener("touchend", endDraw, {passive:false});
+
+    function clearSignature(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      refreshPreview();
+    }
+
+    function getSignatureDataUrl(){
+      // Detect empty canvas quickly
+      const data = ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      let hasInk = false;
+      for(let i=3;i<data.length;i+=4){
+        if(data[i] !== 0){ hasInk = true; break; } // alpha non-zero
+      }
+      return hasInk ? canvas.toDataURL("image/png") : "";
+    }
+
+    function setSignatureFromDataUrl(dataUrl){
+      if(!dataUrl) return clearSignature();
+      const img = new Image();
+      img.onload = ()=>{
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        // draw centered with small padding
+        const pad = 14;
+        const scale = Math.min((canvas.width-2*pad)/img.width, (canvas.height-2*pad)/img.height);
+        const w = img.width*scale, h = img.height*scale;
+        const x = (canvas.width-w)/2, y = (canvas.height-h)/2;
+        ctx.drawImage(img, x, y, w, h);
+        refreshPreview();
+      };
+      img.src = dataUrl;
+    }
+
+    // ---------- Preview binding ----------
+    function refreshPreview(){
+      pvReportNo.textContent = reportNo.value || "—";
+      pvDate.textContent = formatDateCL(reportDate.value);
+
+      pvBuilding.textContent = building.value || "—";
+      pvAddress.textContent = address.value || "—";
+      pvExecutor.textContent = getExecutorName();
+
+      pvObs.textContent = (obs.value || "").trim();
+
+      // Show signature on page 2
+      const sig = getSignatureDataUrl();
+      if(sig){
+        pvSigImg.src = sig;
+        pvSigImg.style.display = "block";
+      }else{
+        pvSigImg.removeAttribute("src");
+        pvSigImg.style.display = "none";
+      }
+      pvClient.textContent = (clientName.value || "—").trim() || "—";
+    }
+
+    // Bind input changes
+    [reportNo, reportDate, address, executor, executorCustom, clientName, obs].forEach(el=>{
+      el.addEventListener("input", refreshPreview);
+      el.addEventListener("change", refreshPreview);
+    });
+
+    
+    // ===== Helpers =====
+    const LS = {
+      draftKey: "liftstep_report_draft",
+      reportsKey: "liftstep_reports_history",
+      counterKey: "liftstep_report_counter",
+      cloudKey: "liftstep_cloud_config"
+    };
+    const pad2 = n => String(n).padStart(2,"0");
+    const nowISO = ()=> new Date().toISOString();
+
+    function toast(msg){
+      const t = document.getElementById("toast");
+      if(!t) return alert(msg);
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toast._tm);
+      toast._tm = setTimeout(()=>t.classList.remove("show"), 2200);
+    }
+
+    function getCounter(){
+      const n = parseInt(localStorage.getItem(LS.counterKey) || "1", 10);
+      return isNaN(n) ? 1 : Math.max(1,n);
+    }
+    function setNextCounter(){
+      const n = getCounter() + 1;
+      localStorage.setItem(LS.counterKey, String(n));
+      return n;
+    }
+    function setReportNoFromCounter(){
+      // keep user's manual edits if they typed something non-numeric
+      const v = (reportNo.value||"").trim();
+      if(!v || /^\d+$/.test(v)){
+        reportNo.value = pad2(getCounter());
+      }
+    }
+
+    function readHistory(){
+      try{ return JSON.parse(localStorage.getItem(LS.reportsKey) || "[]"); }catch(e){ return []; }
+    }
+    function writeHistory(arr){
+      localStorage.setItem(LS.reportsKey, JSON.stringify(arr));
+    }
+
+    function snapshotState(status="draft"){
+      const st = buildState();
+      return {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now())+"-"+Math.random().toString(16).slice(2),
+        status,
+        synced: false,
+        createdAt: nowISO(),
+        reportNo: (reportNo.value||"").trim() || pad2(getCounter()),
+        date: reportDate.value || "",
+        building: building.value || "",
+        address: address.value || "",
+        executor: (executor.value==="Técnico (otro / manual)" ? (executorCustom.value||"") : (executor.value||"")),
+        elevators: (document.getElementById("elevators")?.value || ""),
+        client: (clientName.value||"").trim(),
+        obs: (obs.value||"").trim(),
+        // checklist values already in st.items (yes/no)
+        items: st.items,
+        sig: st.sig || null
+      };
+    }
+
+    function saveToHistory(status){
+      const list = readHistory();
+      const snap = snapshotState(status);
+      // Automatic filename idea (for exports)
+      snap.filename = `${(snap.date||nowISO().slice(0,10))}_${(snap.building||"Edificio").replace(/[^a-z0-9]+/gi,"_")}_R${snap.reportNo}`;
+      list.unshift(snap);
+      writeHistory(list);
+      toast(status==="issued" ? "✅ Reporte emitido y guardado en historial" : "💾 Borrador guardado en historial");
+      return snap;
+    }
+
+    // ===== Cloud (Supabase optional) =====
+    function getCloudCfg(){
+      try{ return JSON.parse(localStorage.getItem(LS.cloudKey) || "null"); }catch(e){ return null; }
+    }
+    function setCloudCfg(cfg){
+      if(!cfg){ localStorage.removeItem(LS.cloudKey); return; }
+      localStorage.setItem(LS.cloudKey, JSON.stringify(cfg));
+    }
+    function cloudReady(){
+      const c = getCloudCfg();
+      return c && c.url && c.key && c.table;
+    }
+    async function sbFetch(path, opts={}){
+      const c = getCloudCfg();
+      if(!c) throw new Error("Sin configuración de nube.");
+      const url = c.url.replace(/\/$/,"") + path;
+      const headers = Object.assign({
+        "apikey": c.key,
+        "Authorization": "Bearer " + c.key,
+        "Content-Type": "application/json"
+      }, opts.headers||{});
+      const res = await fetch(url, Object.assign({}, opts, {headers}));
+      if(!res.ok){
+        const t = await res.text().catch(()=> "");
+        throw new Error("Nube: " + res.status + " " + t);
+      }
+      return res;
+    }
+    async function cloudPushPending(){
+      if(!cloudReady()){ toast("☁️ Configura la nube primero"); return; }
+      const c = getCloudCfg();
+      let list = readHistory();
+      const pending = list.filter(r=>!r.synced);
+      if(!pending.length){ toast("✅ No hay pendientes"); return; }
+
+      let ok = 0;
+      for(const r of pending){
+        try{
+          const payload = {
+            report_id: r.id,
+            status: r.status,
+            created_at: r.createdAt,
+            report_no: r.reportNo,
+            report_date: r.date,
+            building: r.building,
+            address: r.address,
+            executor: r.executor,
+            elevators: r.elevators,
+            client: r.client,
+            obs: r.obs,
+            items: r.items,
+            sig: r.sig
+          };
+          await sbFetch(`/rest/v1/${encodeURIComponent(c.table)}`, {
+            method:"POST",
+            headers:{ "Prefer":"resolution=merge-duplicates,return=minimal" },
+            body: JSON.stringify(payload)
+          });
+          // mark synced
+          list = list.map(x => x.id===r.id ? Object.assign({}, x, {synced:true}) : x);
+          ok++;
+        }catch(e){
+          console.warn(e);
+        }
+      }
+      writeHistory(list);
+      renderHistory();
+      toast(`☁️ Subidos: ${ok}/${pending.length}`);
+    }
+    async function cloudPull(){
+      if(!cloudReady()){ toast("☁️ Configura la nube primero"); return; }
+      const c = getCloudCfg();
+      const res = await sbFetch(`/rest/v1/${encodeURIComponent(c.table)}?select=*&order=created_at.desc&limit=200`, {method:"GET"});
+      const rows = await res.json();
+      // merge by report_id
+      let list = readHistory();
+      const existing = new Set(list.map(r=>r.id));
+      let added = 0;
+      for(const row of rows){
+        const id = row.report_id || row.id;
+        if(!id || existing.has(id)) continue;
+        list.push({
+          id,
+          status: row.status || "issued",
+          synced: true,
+          createdAt: row.created_at || nowISO(),
+          reportNo: row.report_no || "",
+          date: row.report_date || "",
+          building: row.building || "",
+          address: row.address || "",
+          executor: row.executor || "",
+          elevators: row.elevators || "",
+          client: row.client || "",
+          obs: row.obs || "",
+          items: row.items || {},
+          sig: row.sig || null,
+          filename: `${(row.report_date||nowISO().slice(0,10))}_${(row.building||"Edificio").replace(/[^a-z0-9]+/gi,"_")}_R${row.report_no||""}`
+        });
+        added++;
+      }
+      // newest first
+      list.sort((a,b)=> (b.createdAt||"").localeCompare(a.createdAt||""));
+      writeHistory(list);
+      renderHistory();
+      toast(`☁️ Bajados nuevos: ${added}`);
+    }
+    function autoSyncIfOnline(){
+      if(navigator.onLine && cloudReady()){
+        cloudPushPending().catch(()=>{});
+      }
+    }
+
+    // ---------- Buttons ----------
+    btnPrint.addEventListener("click", ()=>{
+      // Save as issued report
+      const snap = saveToHistory("issued");
+      // Try cloud sync
+      autoSyncIfOnline();
+      // Print
+      window.print();
+      // Increment correlativo for next report
+      setNextCounter();
+      setReportNoFromCounter();
+      refreshPreview();
+    });
+btnSave.addEventListener("click", saveDraft);
+    btnLoad.addEventListener("click", loadDraft);
+    btnReset.addEventListener("click", ()=>{
+      if(confirm("¿Seguro que quieres limpiar todo?")) resetAll();
+    });
+    btnClearSig.addEventListener("click", clearSignature);
+
+    // ---------- Init ----------
+    
+    // ===== Historial UI =====
+    const historyModal = document.getElementById("historyModal");
+    const cloudModal = document.getElementById("cloudModal");
+    const btnHistory = document.getElementById("btnHistory");
+    const btnCloud = document.getElementById("btnCloud");
+    const btnCloseHistory = document.getElementById("btnCloseHistory");
+    const btnCloseCloud = document.getElementById("btnCloseCloud");
+    const hSearch = document.getElementById("hSearch");
+    const hFilterTech = document.getElementById("hFilterTech");
+    const hFilterBuilding = document.getElementById("hFilterBuilding");
+    const hFilterStatus = document.getElementById("hFilterStatus");
+    const historyListEl = document.getElementById("historyList");
+    const historyStatsEl = document.getElementById("historyStats");
+    const btnExportAll = document.getElementById("btnExportAll");
+    const importAllFile = document.getElementById("importAllFile");
+    const btnSyncNow = document.getElementById("btnSyncNow");
+
+    // Cloud modal fields
+    const sbUrl = document.getElementById("sbUrl");
+    const sbKey = document.getElementById("sbKey");
+    const sbTable = document.getElementById("sbTable");
+    const btnSaveCloud = document.getElementById("btnSaveCloud");
+    const btnTestCloud = document.getElementById("btnTestCloud");
+    const btnClearCloud = document.getElementById("btnClearCloud");
+    const btnPullCloud = document.getElementById("btnPullCloud");
+    const btnPushCloud = document.getElementById("btnPushCloud");
+    const cloudHint = document.getElementById("cloudHint");
+
+    function openModal(el){ if(!el) return; el.setAttribute("aria-hidden","false"); }
+    function closeModal(el){ if(!el) return; el.setAttribute("aria-hidden","true"); }
+
+    btnHistory && btnHistory.addEventListener("click", ()=>{ renderHistory(); openModal(historyModal); });
+    btnCloud && btnCloud.addEventListener("click", ()=>{ loadCloudCfgIntoUI(); openModal(cloudModal); });
+    btnCloseHistory && btnCloseHistory.addEventListener("click", ()=>closeModal(historyModal));
+    btnCloseCloud && btnCloseCloud.addEventListener("click", ()=>closeModal(cloudModal));
+    historyModal && historyModal.addEventListener("click", (e)=>{ if(e.target===historyModal) closeModal(historyModal); });
+    cloudModal && cloudModal.addEventListener("click", (e)=>{ if(e.target===cloudModal) closeModal(cloudModal); });
+
+    function unique(arr){ return [...new Set(arr)].filter(Boolean).sort((a,b)=>a.localeCompare(b)); }
+
+    function renderHistory(){
+      if(!historyListEl) return;
+      const list = readHistory();
+      const q = (hSearch?.value||"").toLowerCase().trim();
+      const fTech = hFilterTech?.value || "";
+      const fBld = hFilterBuilding?.value || "";
+      const fSt = hFilterStatus?.value || "";
+
+      // Fill filters once
+      if(hFilterTech && hFilterTech.options.length===0){
+        hFilterTech.innerHTML = '<option value="">Técnico: todos</option>' + unique(list.map(r=>r.executor)).map(v=>`<option>${escapeHtml(v)}</option>`).join("");
+      }
+      if(hFilterBuilding && hFilterBuilding.options.length===0){
+        hFilterBuilding.innerHTML = '<option value="">Edificio: todos</option>' + unique(list.map(r=>r.building)).map(v=>`<option>${escapeHtml(v)}</option>`).join("");
+      }
+
+      const filtered = list.filter(r=>{
+        if(fTech && r.executor!==fTech) return false;
+        if(fBld && r.building!==fBld) return false;
+        if(fSt && r.status!==fSt) return false;
+        if(q){
+          const hay = `${r.reportNo} ${r.building} ${r.address} ${r.executor} ${r.date}`.toLowerCase();
+          if(!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const total = list.length;
+      const issued = list.filter(r=>r.status==="issued").length;
+      const pending = list.filter(r=>!r.synced).length;
+      historyStatsEl.innerHTML = `
+        <div class="pill">Total: ${total}</div>
+        <div class="pill">Emitidos: ${issued}</div>
+        <div class="pill">Pendientes nube: ${pending}</div>
+      `;
+
+      historyListEl.innerHTML = filtered.map(r=>{
+        const dt = (r.createdAt||"").replace("T"," ").slice(0,16);
+        const st = r.status==="issued" ? "Emitido" : "Borrador";
+        const cloud = r.synced ? "☁️ ok" : "☁️ pendiente";
+        return `
+          <div class="hRow">
+            <div class="hMain">
+              <div class="hTitle">Reporte N° ${escapeHtml(r.reportNo||"")} • ${escapeHtml(r.building||"—")}</div>
+              <div class="hMeta">
+                <span>${escapeHtml(dt)}</span>
+                <span>📍 ${escapeHtml(r.address||"—")}</span>
+                <span>👷 ${escapeHtml(r.executor||"—")}</span>
+                <span>📄 ${st}</span>
+                <span>${cloud}</span>
+              </div>
+            </div>
+            <div class="hActions">
+              <button type="button" class="btn small secondary" data-act="load" data-id="${r.id}">📥 Cargar</button>
+              <button type="button" class="btn small" data-act="json" data-id="${r.id}">⬇️ JSON</button>
+              <button type="button" class="btn small btnDanger" data-act="del" data-id="${r.id}">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join("") || `<div class="muted">No hay reportes que coincidan.</div>`;
+    }
+
+    function escapeHtml(s){ return (s??"").toString().replace(/[&<>"']/g, m=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+
+    // Re-render on filters
+    [hSearch,hFilterTech,hFilterBuilding,hFilterStatus].forEach(el=>{
+      if(!el) return;
+      el.addEventListener("input", renderHistory);
+      el.addEventListener("change", renderHistory);
+    });
+
+    historyListEl && historyListEl.addEventListener("click", (e)=>{
+      const btn = e.target.closest("button");
+      if(!btn) return;
+      const id = btn.getAttribute("data-id");
+      const act = btn.getAttribute("data-act");
+      let list = readHistory();
+      const r = list.find(x=>x.id===id);
+      if(!r) return;
+
+      if(act==="load"){
+        // Apply to form
+        applyState({
+          reportNo: r.reportNo,
+          reportDate: r.date,
+          building: r.building,
+          address: r.address,
+          executor: r.executor,
+          executorCustom: "",
+          clientName: r.client,
+          obs: r.obs,
+          items: r.items,
+          sig: r.sig
+        });
+        closeModal(historyModal);
+        toast("📥 Reporte cargado");
+      }
+      if(act==="json"){
+        const blob = new Blob([JSON.stringify(r,null,2)], {type:"application/json"});
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = (r.filename||("reporte_"+r.reportNo)) + ".json";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
+      }
+      if(act==="del"){
+        if(!confirm("¿Eliminar este reporte del historial?")) return;
+        list = list.filter(x=>x.id!==id);
+        writeHistory(list);
+        renderHistory();
+        toast("🗑️ Eliminado");
+      }
+    });
+
+    btnExportAll && btnExportAll.addEventListener("click", ()=>{
+      const list = readHistory();
+      const blob = new Blob([JSON.stringify(list,null,2)], {type:"application/json"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "liftstep_historial.json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
+    });
+    importAllFile && importAllFile.addEventListener("change", async ()=>{
+      const f = importAllFile.files?.[0];
+      if(!f) return;
+      try{
+        const txt = await f.text();
+        const arr = JSON.parse(txt);
+        if(!Array.isArray(arr)) throw new Error("Formato inválido.");
+        const list = readHistory();
+        const existing = new Set(list.map(r=>r.id));
+        let added = 0;
+        for(const r of arr){
+          if(r && r.id && !existing.has(r.id)){ list.push(r); added++; }
+        }
+        list.sort((a,b)=> (b.createdAt||"").localeCompare(a.createdAt||""));
+        writeHistory(list);
+        // refresh filter options
+        if(hFilterTech) hFilterTech.innerHTML = "";
+        if(hFilterBuilding) hFilterBuilding.innerHTML = "";
+        renderHistory();
+        toast(`⬆️ Importados: ${added}`);
+      }catch(e){
+        alert("No se pudo importar: " + e.message);
+      }finally{
+        importAllFile.value = "";
+      }
+    });
+
+    btnSyncNow && btnSyncNow.addEventListener("click", async ()=>{
+      try{
+        await cloudPushPending();
+        await cloudPull();
+      }catch(e){
+        toast("⚠️ No se pudo sincronizar (revisa nube).");
+      }
+    });
+
+    // Cloud modal actions
+    function loadCloudCfgIntoUI(){
+      const c = getCloudCfg();
+      sbUrl.value = c?.url || "";
+      sbKey.value = c?.key || "";
+      sbTable.value = c?.table || "liftstep_reports";
+      cloudHint.textContent = cloudReady() ? "✅ Configurada" : "Sin configurar";
+    }
+    btnSaveCloud && btnSaveCloud.addEventListener("click", ()=>{
+      const cfg = { url: sbUrl.value.trim(), key: sbKey.value.trim(), table: sbTable.value.trim() || "liftstep_reports" };
+      if(!cfg.url || !cfg.key){ alert("Falta URL o Anon Key"); return; }
+      setCloudCfg(cfg);
+      loadCloudCfgIntoUI();
+      toast("☁️ Config guardada");
+      autoSyncIfOnline();
+    });
+    btnClearCloud && btnClearCloud.addEventListener("click", ()=>{
+      if(!confirm("¿Quitar configuración de nube?")) return;
+      setCloudCfg(null);
+      loadCloudCfgIntoUI();
+      toast("☁️ Nube desactivada");
+    });
+    btnTestCloud && btnTestCloud.addEventListener("click", async ()=>{
+      try{
+        if(!cloudReady()){ alert("Configura URL/Key primero"); return; }
+        const c = getCloudCfg();
+        await sbFetch(`/rest/v1/${encodeURIComponent(c.table)}?select=report_id&limit=1`, {method:"GET"});
+        cloudHint.textContent = "✅ Conexión OK";
+        toast("✅ Conexión OK");
+      }catch(e){
+        cloudHint.textContent = "⚠️ Error: " + e.message;
+        toast("⚠️ Error nube");
+      }
+    });
+    btnPullCloud && btnPullCloud.addEventListener("click", ()=>cloudPull().catch(e=>toast("⚠️ Error al traer")));
+    btnPushCloud && btnPushCloud.addEventListener("click", ()=>cloudPushPending().catch(e=>toast("⚠️ Error al subir")));
+
+    // Auto-sync on connectivity changes
+    window.addEventListener("online", autoSyncIfOnline);
+
+
+    (function init(){
+      initSelects();
+      initTable();
+
+      // Defaults
+      const state = buildDefaultState();
+      applyState(state);
+      setReportNoFromCounter();
+      refreshPreview();
+
+      // If there is a saved draft, preload it (soft)
+      const raw = localStorage.getItem("liftstep_report_draft");
+      if(raw){
+        try{ applyState(JSON.parse(raw)); }catch(e){}
+      }
+    })();
+  </script>
+
+    <!-- ===== Historial ===== -->
+    <div class="modal" id="historyModal" aria-hidden="true">
+      <div class="modalCard">
+        <div class="modalHead">
+          <div>
+            <h2>Historial de reportes</h2>
+            <p class="muted">Guardados en este dispositivo. Puedes exportar/importar y sincronizar con la nube (opcional).</p>
+          </div>
+          <button class="btn btnDanger" type="button" id="btnCloseHistory">✕</button>
+        </div>
+
+        <div class="historyTools">
+          <input class="input" id="hSearch" placeholder="Buscar (edificio, dirección, técnico, N°)..." />
+          <select class="input" id="hFilterTech"></select>
+          <select class="input" id="hFilterBuilding"></select>
+          <select class="input" id="hFilterStatus">
+            <option value="">Estado: todos</option>
+            <option value="issued">Emitido</option>
+            <option value="draft">Borrador</option>
+          </select>
+          <button class="btn" type="button" id="btnExportAll">⬇️ Exportar todo (JSON)</button>
+          <label class="btn" for="importAllFile" style="cursor:pointer">⬆️ Importar (JSON)</label>
+          <input id="importAllFile" type="file" accept="application/json" style="display:none" />
+          <button class="btn" type="button" id="btnSyncNow">🔄 Sincronizar</button>
+        </div>
+
+        <div class="historyStats" id="historyStats"></div>
+
+        <div class="historyList" id="historyList"></div>
+      </div>
+    </div>
+
+    <!-- ===== Nube (Supabase opcional) ===== -->
+    <div class="modal" id="cloudModal" aria-hidden="true">
+      <div class="modalCard">
+        <div class="modalHead">
+          <div>
+            <h2>Sincronización en la nube (opcional)</h2>
+            <p class="muted">Para registro centralizado. Si no configuras nada, el historial seguirá funcionando local.</p>
+          </div>
+          <button class="btn btnDanger" type="button" id="btnCloseCloud">✕</button>
+        </div>
+
+        <div class="cloudGrid">
+          <div class="cloudBox">
+            <h3>Config Supabase</h3>
+            <p class="muted" style="margin-top:-6px">Pega la URL y la Anon Key de tu proyecto. Tabla sugerida: <b>liftstep_reports</b>.</p>
+            <label class="label">Supabase URL</label>
+            <input class="input" id="sbUrl" placeholder="https://xxxxx.supabase.co" />
+            <label class="label">Anon Key</label>
+            <input class="input" id="sbKey" placeholder="eyJhbGciOi..." />
+            <label class="label">Tabla</label>
+            <input class="input" id="sbTable" value="liftstep_reports" />
+            <div class="cloudActions">
+              <button class="btn btnPrimary" type="button" id="btnSaveCloud">💾 Guardar config</button>
+              <button class="btn" type="button" id="btnTestCloud">✅ Probar conexión</button>
+              <button class="btn" type="button" id="btnClearCloud">🧹 Quitar config</button>
+            </div>
+            <div class="cloudHint" id="cloudHint"></div>
+          </div>
+
+          <div class="cloudBox">
+            <h3>Qué hace la nube</h3>
+            <ul class="muted" style="line-height:1.55">
+              <li>Guarda cada reporte emitido con fecha/hora, edificio, técnico, checklist, observaciones y firma.</li>
+              <li>Permite que supervisor vea historial centralizado (por ahora via Supabase Table / Dashboard o futura app).</li>
+              <li>Funciona offline: si no hay señal, queda pendiente y se sincroniza cuando vuelve internet.</li>
+            </ul>
+            <div class="cloudActions">
+              <button class="btn" type="button" id="btnPullCloud">⬇️ Traer desde nube</button>
+              <button class="btn" type="button" id="btnPushCloud">⬆️ Subir pendientes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" aria-live="polite"></div>
+
+</body>
+</html>
